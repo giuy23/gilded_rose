@@ -1,75 +1,41 @@
 <?php
+
 namespace GildedRose\Service;
 
 use GildedRose\Item;
 use GildedRose\ItemType\ItemsType;
+use GildedRose\ItemUpdate\AgeBrie;
+use GildedRose\ItemUpdate\AgeBried;
+use GildedRose\ItemUpdate\BackStage;
+use GildedRose\ItemUpdate\ConjuredMana;
+use GildedRose\ItemUpdate\ItemNormal;
+use GildedRose\ItemUpdate\Sulfuras;
 
 class UpdateQualityService
 {
 
-  public function isObjectLegendary(Item $item): bool
+  public function updateItem(Item $item): void
   {
-    return in_array($item->name, ItemsType::ITEMS_LEGENDARIES, true);
-  }
 
-  public function updateQuality(Item $item): ?object
-  {
-    $dataOperation = [
-      'operation' => 'DECREASED',
-      'value_to_update' => 1,
-    ];
-
-    if (in_array($item->name, ItemsType::ITEM_INCREASED_QUALITY, true)) {
-      $dataOperation['operation'] = 'INCREASED';
-
-      // SI EXISTE, EL VALOR DEPENDE DEL DÍA
-      if (isset(ItemsType::ITEM_INCREADES_BY_DAY[$item->name])) {
-
-        foreach (ItemsType::ITEM_INCREADES_BY_DAY[$item->name] as $rule) {
-
-          // BUSCA EL VALOR QUE AUMENTA POR EL DÍA QUE TIENE
-          if ($item->sellIn <= $rule['sellIn']) {
-
-            $dataOperation['value_to_update'] = $rule['increasedIn'];
-            break;
-          }
-        }
-      }
-    } else {
-
-      if (isset(ItemsType::ITEM_DECREASED[$item->name])) {
-        $dataOperation['value_to_update'] *= ItemsType::ITEM_DECREASED[$item->name];
-      }
+    // ACTUALIZAR CADA PRODUCTO CON SU PROPIA LÓGICA
+    switch ($item->name) {
+      case 'Aged Brie':
+        $model = new AgeBrie();
+        break;
+      case 'Backstage passes to a TAFKAL80ETC concert':
+        $model = new BackStage();
+        break;
+      case 'Sulfuras, Hand of Ragnaros':
+        $model = new Sulfuras();
+        break;
+      case 'Conjured Mana Cake':
+        $model = new ConjuredMana();
+        break;
+      default:
+        $model = new ItemNormal();
+        break;
     }
 
-    $newItem = $this->validateByParameters($dataOperation, $item);
-    return $newItem;
-  }
-
-  private function validateByParameters(array $data, Item $item): object
-  {
-    $newItem = clone $item;
-
-    if (isset(ItemsType::ITEM_INCREADES_BY_DAY[$item->name]) && $item->sellIn <= 0) {
-      $newItem->quality = 0;
-      return $newItem;
-    }
-
-    if ($data['operation'] === 'DECREASED' && $item->sellIn < 0) {
-      $data['value_to_update'] *= 2;
-    }
-
-    if ($data['operation'] === 'DECREASED') {
-      $newItem->quality -= $data['value_to_update'];
-    } else {
-      $newItem->quality += $data['value_to_update'];
-    }
-
-    $newItem->quality = max(
-      ItemsType::VALUES_QUALITY['MIN'],
-      min(ItemsType::VALUES_QUALITY['MAX'], $newItem->quality)
-    );
-
-    return $newItem;
+    $model->update($item);
   }
 }

@@ -22,18 +22,8 @@ final class GildedRose
         $updateQualityServices = new UpdateQualityService();
 
         foreach ($this->items as $item) {
-            $item->sellIn--;
-
-            // SI ES UN OBJETO LEGENGARIO, PASA AL SIGUIENTE ARTÍCULO
-            if ($updateQualityServices->isObjectLegendary($item)) {
-                continue;
-            }
-
-            $newItem = $updateQualityServices->updateQuality($item);
-
-            if (is_object($newItem)) {
-                $item->quality = $newItem->quality;
-            }
+            // APLICANDO DISEÑO STRATEGY PATTERN
+            $updateQualityServices->updateItem($item);
         }
     }
 }
