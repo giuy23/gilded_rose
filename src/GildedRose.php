@@ -22,7 +22,7 @@ final class GildedRose
         $updateQualityServices = new UpdateQualityService();
 
         foreach ($this->items as $item) {
-            // APLICANDO DISEÑO STRATEGY PATTERN
+            
             $updateQualityServices->updateItem($item);
         }
     }

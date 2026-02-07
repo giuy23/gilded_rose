@@ -11,8 +11,13 @@ class ItemNormal
   {
     $item->sellIn--;
 
-    // SI LOS DÍAS A VENDER ES MAYOR A CERO: QUALITY DISMINUYE EN 1 CASO CONTRARIO 2
-    $quantityDecreased = $item->sellIn > 0 ? 1 : 2;
+    $quantityDecreased = 1;
+
+    // SI LOS DÍAS A VENDER ES MENOR A CERO: QUALITY DISMINUYE EN 2
+    if ($item->sellIn < 0) {
+      $quantityDecreased = 2;
+    }
+
     $item->quality -= $quantityDecreased;
 
     // CALIDAD MÍNIMA 0
